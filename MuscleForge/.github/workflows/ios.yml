@@ -1,0 +1,40 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (iOS Simulator)
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -switch /Applications/Xcode_15.4.app
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project MuscleForge.xcodeproj \
+            -scheme MuscleForge \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug \
+            build | xcpretty || xcodebuild \
+            -project MuscleForge.xcodeproj \
+            -scheme MuscleForge \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug \
+            build
